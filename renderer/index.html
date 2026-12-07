@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'">
+<title>Komodo Lari</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ================= Bar atas ================= -->
+<header class="top">
+ <div class="brand"><canvas id="logo" width="128" height="68" aria-hidden="true"></canvas><b>Komodo Lari</b></div>
+ <button class="profile" data-a="profiles" title="Ganti profil"><span class="avatar" id="pAvatar">?</span><span id="pName">Pilih profil</span></button>
+ <div class="sp"></div>
+ <div class="wallet" title="Koin kamu"><i class="coin"></i><span id="wallet">0</span></div>
+ <button class="icon" data-a="sound" id="bSound" title="Suara" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+ <button class="icon" data-a="fullscreen" title="Layar penuh (F11)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</header>
+
+<!-- ================= Menu samping ================= -->
+<nav class="side" aria-label="Menu utama">
+ <button data-view="play" aria-current="page"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5l12 7-12 7z"/></svg><span class="lbl">Main</span><kbd>1</kbd></button>
+ <button data-view="missions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12l4 4 10-10"/></svg><span class="lbl">Misi</span><kbd>2</kbd></button>
+ <button data-view="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="lbl">Toko</span><kbd>3</kbd></button>
+ <button data-view="board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 3M17 6h3a3 3 0 0 1-3 3"/></svg><span class="lbl">Papan Skor</span><kbd>4</kbd></button>
+ <button data-view="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span class="lbl">Statistik</span><kbd>5</kbd></button>
+ <button data-view="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span class="lbl">Pengaturan</span><kbd>6</kbd></button>
+ <div class="sp"></div>
+ <button data-a="quit" class="desk-only"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg><span class="lbl">Keluar</span></button>
+ <p class="ver" id="ver"></p>
+</nav>
+
+<main>
+ <!-- ===== Main ===== -->
+ <section class="view on" id="v-play">
+  <div class="stage-area">
+   <div class="stage">
+    <canvas id="game" aria-label="Arena permainan Komodo Lari"></canvas>
+    <div class="hud">
+     <div class="col">
+      <div class="pill"><i class="coin"></i><span id="hCoin">0</span></div>
+      <div class="pill combo" id="hCombo" hidden></div>
+      <div class="chips" id="hPw"></div>
+     </div>
+     <div class="sp"></div>
+     <div class="pill dim">HI <span id="hBest">00000</span></div>
+     <div class="pill big" id="hScoreP"><span id="hScore">00000</span></div>
+     <button class="hbtn" id="bPause" aria-label="Jeda"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+    </div>
+    <div class="fps" id="hFps" hidden></div>
+    <div class="toasts" id="toasts"></div>
+
+    <div class="scr on" id="sStart"><div class="panel">
+     <h2 id="hello">Siap lari?</h2>
+     <p>Lewati 4 bioma, selesaikan misi, dan kumpulkan koin untuk toko.</p>
+     <div class="row"><button class="pri" data-a="start">Mulai main <kbd id="kStart">Spasi</kbd></button></div>
+    </div></div>
+    <div class="scr" id="sPause"><div class="panel">
+     <h2>Jeda</h2>
+     <div class="row"><button class="pri" data-a="resume">Lanjut</button><button class="sec" data-a="start">Ulang</button><button class="sec" data-view="settings">Pengaturan</button></div>
+    </div></div>
+    <div class="scr" id="sOver"><div class="panel">
+     <h2>Tamat di <span id="oBiome"></span></h2>
+     <div class="big-score" id="oScore">0</div>
+     <div id="oBadge"></div>
+     <div class="meta"><span>Koin <b id="oCoin">0</b></span><span>Kombo <b id="oCombo">0</b></span><span>Rekor <b id="oBest">0</b></span></div>
+     <ul class="done" id="oDone"></ul>
+     <div class="row"><button class="pri" data-a="start">Main lagi</button><button class="sec" data-view="shop">Toko</button><button class="sec" data-view="board">Papan skor</button></div>
+    </div></div>
+   </div>
+  </div>
+  <div class="touch"><button id="tJump">▲ Lompat</button><button id="tDuck">▼ Merunduk</button></div>
+  <div class="strip">
+   <div class="box"><h4>Misi aktif</h4><ul class="mini" id="miniMissions"></ul></div>
+   <div class="box"><h4>Kontrol</h4><ul class="mini keys-mini" id="keyHints"></ul></div>
+  </div>
+ </section>
+
+ <!-- ===== Misi ===== -->
+ <section class="view" id="v-missions">
+  <div class="phead"><h1>Misi</h1><p>Selesaikan misi untuk mendapat koin. Setiap misi yang selesai diganti misi baru dengan target lebih tinggi.</p></div>
+  <ul class="missions" id="missions"></ul>
+ </section>
+
+ <!-- ===== Toko ===== -->
+ <section class="view" id="v-shop">
+  <div class="phead"><h1>Toko</h1><div class="wallet big"><i class="coin"></i><span id="shopWallet">0</span></div></div>
+  <div class="tabs" role="tablist"><button data-tab="up" role="tab">Upgrade</button><button data-tab="skin" role="tab">Skin</button><button data-tab="item" role="tab">Item</button></div>
+  <div id="shopBody"></div>
+ </section>
+
+ <!-- ===== Papan skor ===== -->
+ <section class="view" id="v-board">
+  <div class="phead"><h1>Papan Skor</h1>
+   <div class="seg mini-seg"><label><input type="radio" name="board" value="all" checked><span>Semua pemain</span></label><label><input type="radio" name="board" value="mine"><span>Hanya saya</span></label></div>
+  </div>
+  <div class="card"><table class="tbl"><thead><tr><th>#</th><th>Pemain</th><th>Bioma</th><th>Kesulitan</th><th>Tanggal</th><th class="num">Koin</th><th class="num">Skor</th></tr></thead><tbody id="boardBody"></tbody></table></div>
+ </section>
+
+ <!-- ===== Statistik ===== -->
+ <section class="view" id="v-stats">
+  <div class="phead"><h1>Statistik <span id="stName"></span></h1></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="two">
+   <div class="card"><h3>20 lari terakhir</h3><div class="chart" id="recentChart"></div></div>
+   <div class="card"><h3>Bioma terakhir dicapai</h3><div id="biomeBars"></div></div>
+  </div>
+  <div class="card"><h3>Riwayat</h3><table class="tbl"><thead><tr><th>Waktu</th><th>Bioma</th><th>Kesulitan</th><th class="num">Durasi</th><th class="num">Kombo</th><th class="num">Koin</th><th class="num">Skor</th></tr></thead><tbody id="histBody"></tbody></table></div>
+ </section>
+
+ <!-- ===== Pengaturan ===== -->
+ <section class="view" id="v-settings">
+  <div class="phead"><h1>Pengaturan</h1></div>
+  <div class="setgrid">
+   <div class="card">
+    <h3>Grafis</h3>
+    <div class="grp"><div class="lbl">Kualitas</div><p class="hint" id="qHint"></p>
+     <div class="seg" data-k="q"><label><input type="radio" name="q" value="auto"><span>Otomatis</span></label><label><input type="radio" name="q" value="low"><span>Rendah</span></label><label><input type="radio" name="q" value="mid"><span>Sedang</span></label><label><input type="radio" name="q" value="high"><span>Tinggi</span></label></div></div>
+    <div class="grp"><div class="lbl">Batas FPS</div><p class="hint">30 FPS paling hemat untuk laptop kentang.</p>
+     <div class="seg" data-k="fps"><label><input type="radio" name="fps" value="30"><span>30</span></label><label><input type="radio" name="fps" value="60"><span>60</span></label><label><input type="radio" name="fps" value="999"><span>Tanpa batas</span></label></div></div>
+    <label class="sw"><div>Dekorasi latar<small>Awan, bukit, pepohonan</small></div><input type="checkbox" data-k="deco"><span></span></label>
+    <label class="sw"><div>Efek partikel<small>Debu, kilau, ledakan</small></div><input type="checkbox" data-k="part"><span></span></label>
+    <label class="sw"><div>Guncangan layar</div><input type="checkbox" data-k="shake"><span></span></label>
+    <label class="sw"><div>Tampilkan FPS</div><input type="checkbox" data-k="showFps"><span></span></label>
+    <button class="sec wide" data-a="fullscreen">Layar penuh (F11)</button>
+   </div>
+   <div class="card">
+    <h3>Permainan</h3>
+    <div class="grp"><div class="lbl">Kesulitan</div>
+     <div class="seg" data-k="diff"><label><input type="radio" name="diff" value="santai"><span>Santai</span></label><label><input type="radio" name="diff" value="normal"><span>Normal</span></label><label><input type="radio" name="diff" value="sulit"><span>Sulit</span></label></div></div>
+    <div class="grp"><div class="lbl">Volume <span id="volV"></span></div><input type="range" id="vol" min="0" max="100" step="5" data-k="vol" aria-label="Volume"></div>
+    <h3 style="margin-top:18px">Kontrol</h3>
+    <p class="hint">Klik "Ubah", lalu tekan tombol baru. Gamepad: A lompat, ↓ merunduk, Start jeda.</p>
+    <div id="keyRows"></div>
+   </div>
+   <div class="card">
+    <h3>Data</h3>
+    <p class="hint" id="dbInfo"></p>
+    <div class="btncol">
+     <button class="sec desk-only" data-a="backup">Cadangkan database…</button>
+     <button class="sec desk-only" data-a="openFolder">Buka folder data</button>
+     <button class="danger" data-a="reset" id="bReset">Reset progres profil ini</button>
+    </div>
+   </div>
+  </div>
+ </section>
+</main>
+
+<!-- ================= Profil pemain ================= -->
+<div class="modal" id="mProfiles" role="dialog" aria-modal="true" aria-labelledby="profT">
+ <div class="sheet">
+  <div class="sh"><h2 id="profT">Profil pemain</h2><button class="icon" data-a="close" id="profClose" aria-label="Tutup">✕</button></div>
+  <p class="hint" id="profHint">Setiap profil punya koin, skin, upgrade, misi, dan rekor sendiri.</p>
+  <ul class="plist" id="plist"></ul>
+  <form id="pform" class="pform" autocomplete="off">
+   <input id="pname" maxlength="20" placeholder="Nama pemain baru" aria-label="Nama pemain baru">
+   <button class="pri" type="submit">Buat profil</button>
+  </form>
+  <p class="err" id="perr" role="alert"></p>
+ </div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
